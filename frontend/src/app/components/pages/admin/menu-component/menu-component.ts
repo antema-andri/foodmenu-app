@@ -88,11 +88,8 @@ export class MenuComponent implements OnInit {
         id: '',
         title: formValue.title,
         date: formValue.deliver_date,
-        // meals: formValue.meals.map((mealId: string) => ({ 
-        //   menu:null,
-        //   meal:{id:mealId}
-        // }))
-        meals: formValue.meals
+        // ng-select bindValue="id" gives the form an array of IDs, while the API expects Meal objects.
+        meals: (formValue.meals as string[]).map(mealId => ({ id: mealId } as Meal))
       }
       
       // console.log('Menu à créer:', newMenu);
