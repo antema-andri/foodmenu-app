@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiService } from './api-service';
+import { AuthService } from './auth-service';
 import { Menu } from '../models/menu.model';
 import { MenuPage } from '../models/menu-page.model';
 import { MealOrderTotal } from '../models/MealOrderTotal.model';
@@ -9,6 +10,7 @@ import { MealOrderTotal } from '../models/MealOrderTotal.model';
 })
 export class MenuService {
   private api = inject(ApiService);
+  private authService = inject(AuthService);
 
   async getMenu(menuId: string): Promise<Menu> {
     const data = await this.api.get<Menu>(`/menus/${menuId}`);
@@ -38,7 +40,10 @@ export class MenuService {
   }
 
   async createMenu(newMenu: Menu): Promise<Menu> {
-    const data = await this.api.post<Menu>(`/menus`,newMenu);
+    const token = this.authService.getUserDataFromStorage()?.token;
+    const data = await this.api.post<Menu>(`/menus`, newMenu, {
+      bearerToken: token
+    });
 
     if (!data.body) {
       throw new Error(`probleme lors de la creation de Menu`);
