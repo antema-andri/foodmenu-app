@@ -35,7 +35,8 @@ export class MealComponent implements OnInit {
   ngOnInit() {
     this.mealForm = this.fb.group({
       name: ['', Validators.required],
-      description: ['', [Validators.required, Validators.maxLength(80)]]
+      description: ['', [Validators.required, Validators.maxLength(80)]],
+      price: [null, [Validators.required, Validators.min(0)]]
     });
 
     this.loadMeals();

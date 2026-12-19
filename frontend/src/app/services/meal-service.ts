@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { MealPage } from '../models/meal-page.model';
 import { ApiService } from './api-service';
+import { AuthService } from './auth-service';
 import { Meal } from '../models/meal.model';
 
 @Injectable({
@@ -8,6 +9,7 @@ import { Meal } from '../models/meal.model';
 })
 export class MealService {
   private api=inject(ApiService);
+  private authService=inject(AuthService);
 
   async getMeals(keyword: string, page: number, size: number): Promise<MealPage> {
     try {
@@ -31,7 +33,10 @@ export class MealService {
 
   async create(meal: Meal): Promise<Meal> {
     try {
-      const response = await this.api.post<Meal>('/meals', meal);
+      const token = this.authService.getUserDataFromStorage()?.token;
+      const response = await this.api.post<Meal>('/meals', meal, {
+        bearerToken: token
+      });
       return response.body ?? meal;
     } catch (error) {
       console.error('Error creating Meal:', error);
