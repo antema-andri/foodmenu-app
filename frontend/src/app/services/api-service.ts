@@ -44,14 +44,17 @@ export class ApiService {
   async post<T>(
     endpoint: string,
     data: any,
-    options?: { fullResponse?: boolean }
+    options?: { fullResponse?: boolean; bearerToken?: string | null }
   ): Promise<{ body: T | null }> {
 
     const url = `${API_HOST}${endpoint}`;
+    const headers = options?.bearerToken
+      ? new HttpHeaders().set('Authorization', `Bearer ${options.bearerToken}`)
+      : undefined;
 
     try {
       const response = await firstValueFrom(
-        this.http.post<T>(url, data, { observe: 'response' })
+        this.http.post<T>(url, data, { observe: 'response', headers })
       );
 
       return {

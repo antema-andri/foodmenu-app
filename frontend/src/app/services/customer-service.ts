@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiService } from './api-service';
+import { AuthService } from './auth-service';
 import { Customer } from '../models/customer.model';
 import { CustomerPage } from '../models/customer-page.model';
 
@@ -8,6 +9,7 @@ import { CustomerPage } from '../models/customer-page.model';
 })
 export class CustomerService {
   private api = inject(ApiService);
+  private authService = inject(AuthService);
 
   async getCustomer(menuId: string): Promise<Customer | null> {
     try {
@@ -42,7 +44,10 @@ export class CustomerService {
 
   async create(customer: Customer): Promise<Customer> {
     try {
-      const response = await this.api.post<Customer>('/customers', customer);
+      const token = this.authService.getUserDataFromStorage()?.token;
+      const response = await this.api.post<Customer>('/customers', customer, {
+        bearerToken: token
+      });
       return response.body ?? customer;
     } catch (error) {
       console.error('Error creating customer:', error);
